@@ -46,6 +46,7 @@ from sklearn.linear_model import RidgeCV
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import r2_score, mean_squared_error, roc_auc_score
 import lightgbm as lgb
+from joblib import Parallel, delayed
 
 from config import PROCESSED, RESULTS, RANDOM_SEED, N_OUTER_FOLDS, N_REPEATS
 
@@ -140,7 +141,7 @@ def make_model(kind: str, seed: int):
             ("prep", RobustPrep()),
             ("imp", SimpleImputer(strategy="median")),
             ("m", RandomForestRegressor(n_estimators=400, min_samples_leaf=3,
-                                        max_features="sqrt", n_jobs=2,
+                                        max_features="sqrt", n_jobs=1,
                                         random_state=seed)),
         ])
     if kind == "lgbm":
@@ -151,7 +152,7 @@ def make_model(kind: str, seed: int):
                                     num_leaves=8, min_child_samples=12,
                                     subsample=0.8, subsample_freq=1,
                                     colsample_bytree=0.4, reg_lambda=5.0,
-                                    random_state=seed, verbose=-1, n_jobs=2)),
+                                    random_state=seed, verbose=-1, n_jobs=1)),
         ])
     raise ValueError(kind)
 
@@ -257,22 +258,24 @@ def main() -> None:
     print("\n" + "=" * 78)
     print(f"BENCHMARK: {N_REPEATS} x {N_OUTER_FOLDS}-fold scaffold-grouped CV")
     print("=" * 78)
+    combos = [(k, n) for k in ("ridge", "rf", "lgbm") for n in fsets]
+    scored = Parallel(n_jobs=3, verbose=5)(
+        delayed(lambda k, n: (k, n, run_cv(df[fsets[n]], y, groups, k,
+                                           N_OUTER_FOLDS, N_REPEATS, RANDOM_SEED)[0]))(k, n)
+        for k, n in combos)
     results, folds_store = [], {}
-    for kind in ("ridge", "rf", "lgbm"):
-        for name, cols in fsets.items():
-            X = df[cols]
-            f, _ = run_cv(X, y, groups, kind, N_OUTER_FOLDS, N_REPEATS, RANDOM_SEED)
-            folds_store[(kind, name)] = f
-            results.append(dict(
-                model=kind, features=name, n_features=len(cols),
-                r2_mean=f.r2.mean(), r2_sd=f.r2.std(),
-                spearman_mean=f.spearman.mean(), spearman_sd=f.spearman.std(),
-                rmse_mean=f.rmse.mean(),
-                frac_of_ceiling=f.r2.mean() / ceiling,
-            ))
-            print(f"  {kind:6s} {name:18s} R2={f.r2.mean():+.3f}+-{f.r2.std():.3f}  "
-                  f"rho={f.spearman.mean():+.3f}  ({f.r2.mean()/ceiling*100:5.1f}% of ceiling)",
-                  flush=True)
+    for kind, name, f in scored:
+        folds_store[(kind, name)] = f
+        results.append(dict(
+            model=kind, features=name, n_features=len(fsets[name]),
+            r2_mean=f.r2.mean(), r2_sd=f.r2.std(),
+            spearman_mean=f.spearman.mean(), spearman_sd=f.spearman.std(),
+            rmse_mean=f.rmse.mean(),
+            frac_of_ceiling=f.r2.mean() / ceiling,
+        ))
+        print(f"  {kind:6s} {name:18s} R2={f.r2.mean():+.3f}+-{f.r2.std():.3f}  "
+              f"rho={f.spearman.mean():+.3f}  ({f.r2.mean()/ceiling*100:5.1f}% of ceiling)",
+              flush=True)
 
     res = pd.DataFrame(results).sort_values("r2_mean", ascending=False)
     res.to_csv(RESULTS / "s06_benchmark.csv", index=False)
@@ -296,20 +299,48 @@ def main() -> None:
     print("=" * 78)
     best_model = res.iloc[0]["model"]
     print(f"(model = {best_model}, the best-scoring learner overall)\n")
-    base = folds_store[(best_model, "CLASSICAL+ECFP4")]
-    n_tr, n_te = base.n_train.mean(), base.n_test.mean()
+    # keep every fold score so the comparison can be re-run without refitting
+    allfolds = pd.concat([f.assign(model=k, features=n)
+                          for (k, n), f in folds_store.items()], ignore_index=True)
+    allfolds.to_csv(RESULTS / "s06_fold_scores.csv", index=False)
+
+    # R^2 punishes miscalibration, which dominates here: every model is close to
+    # predicting the mean. Spearman asks the weaker but more relevant question -
+    # does the feature set rank compounds correctly - and the endpoint's own
+    # reliability is concentrated at the tails (Pearson 0.51 vs Spearman 0.29),
+    # so both metrics are reported and tested rather than only the flattering one.
     comp = []
-    print(f"  {'feature set':20s} {'dR2':>8s} {'t':>8s} {'p_corr':>10s}  verdict")
-    for name in fsets:
-        if name == "CLASSICAL+ECFP4":
-            continue
-        f = folds_store[(best_model, name)]
-        t, p = nadeau_bengio(f.r2.to_numpy(), base.r2.to_numpy(), n_tr, n_te)
-        d = f.r2.mean() - base.r2.mean()
-        verdict = ("better" if (p < 0.05 and d > 0) else
-                   "worse" if (p < 0.05 and d < 0) else "no difference")
-        comp.append(dict(features=name, delta_r2=d, t=t, p_corrected=p, verdict=verdict))
-        print(f"  {name:20s} {d:+8.3f} {t:8.2f} {p:10.4f}  {verdict}")
+    for metric in ("r2", "spearman"):
+        base = folds_store[(best_model, "CLASSICAL+ECFP4")]
+        n_tr, n_te = base.n_train.mean(), base.n_test.mean()
+        print(f"\n  --- metric: {metric} ---")
+        print(f"  {'feature set':20s} {'delta':>8s} {'t':>8s} {'p_corr':>10s}  verdict")
+        for name in fsets:
+            if name == "CLASSICAL+ECFP4":
+                continue
+            f = folds_store[(best_model, name)]
+            t, p = nadeau_bengio(f[metric].to_numpy(), base[metric].to_numpy(),
+                                 n_tr, n_te)
+            d = f[metric].mean() - base[metric].mean()
+            verdict = ("better" if (p < 0.05 and d > 0) else
+                       "worse" if (p < 0.05 and d < 0) else "no difference")
+            comp.append(dict(metric=metric, features=name, delta=d, t=t,
+                             p_corrected=p, verdict=verdict))
+            print(f"  {name:20s} {d:+8.3f} {t:8.2f} {p:10.4f}  {verdict}")
+
+    # the ionization family is also compared against the classical block alone,
+    # which is the comparison the mechanistic question actually asks
+    for metric in ("r2", "spearman"):
+        a = folds_store[(best_model, "CLASSICAL+ION")][metric].to_numpy()
+        b = folds_store[(best_model, "CLASSICAL")][metric].to_numpy()
+        bs = folds_store[(best_model, "CLASSICAL")]
+        t, p = nadeau_bengio(a, b, bs.n_train.mean(), bs.n_test.mean())
+        comp.append(dict(metric=metric, features="CLASSICAL+ION vs CLASSICAL",
+                         delta=a.mean() - b.mean(), t=t, p_corrected=p,
+                         verdict="better" if (p < 0.05 and a.mean() > b.mean())
+                         else "no difference"))
+        print(f"\n  CLASSICAL+ION vs CLASSICAL ({metric}): "
+              f"delta={a.mean()-b.mean():+.3f}, p={p:.4f}")
     pd.DataFrame(comp).to_csv(RESULTS / "s06_headtohead.csv", index=False)
 
     summary = dict(n_compounds=int(len(df)), n_scaffolds=int(len(np.unique(groups))),

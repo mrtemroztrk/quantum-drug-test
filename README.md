@@ -1,0 +1,166 @@
+# Quantum, classical and ionization descriptors of pancreatic-cancer-selective drug activity
+
+A fully open-data, fully reproducible test of a claim that circulates widely in
+the virtual-screening literature: that **quantum chemical descriptors capture
+something about pancreatic cancer drug activity that classical descriptors
+miss**.
+
+We test it properly — and we test the alternative hypothesis that the physics
+that actually matters is *ionization*, not frontier-orbital structure.
+
+Everything here runs on a laptop from public data. No wet lab, no HPC, no
+licences.
+
+---
+
+## Why the usual version of this study does not work
+
+The standard design is: pull PANC-1 / MIA PaCa-2 IC50 values from ChEMBL, split
+into "active" and "inactive", compute DFT descriptors, train a classifier,
+report AUC. That design has a fatal flaw, and this repository measures its size:
+
+> **76–78% of the variance in ln IC50 is general compound cytotoxicity.**
+> Only about 5% of total variance is lineage-specific.
+
+A model trained on raw pancreatic potency is therefore mostly learning *"is this
+a cytotoxin?"*, not *"is this pancreas-selective?"*. Reported AUCs near 0.9 in
+that setting are largely a measure of how well the model recognises microtubule
+poisons.
+
+There is a second flaw. The mechanism usually invoked — penetration of the dense,
+acidic PDAC stroma — cannot be tested with 2D monolayer IC50 data at all. Those
+wells contain no stroma, no interstitial pressure and buffered medium at pH 7.4.
+We say so explicitly and do not make claims the data cannot support.
+
+## What this study does instead
+
+**1. Build an endpoint that is not general cytotoxicity.**
+The drug × cell-line ln IC50 matrix from GDSC 8.5 (969 lines, 542 compounds) is
+decomposed by NaN-tolerant Tukey median polish into a compound main effect, a
+cell-line main effect and a residual. PDAC selectivity is the lineage contrast
+*on the residual*: 29 pancreatic lines against the rest of the panel.
+
+**2. Gate the project on whether the endpoint is real, before computing anything expensive.**
+
+| gate | result |
+|---|---|
+| replicates across GDSC1 vs GDSC2 (independent screens) | **r = 0.509**, p = 1.2e-7 |
+| implied reliability ceiling on R² | **0.67** |
+| blinded pathway control: ERK/MAPK inhibitors are PDAC-selective | **p = 9.6e-8** |
+| upstream RTK inhibitors are *not* selective (KRAS is downstream) | **p = 4.5e-5** |
+
+The blinded control recovers KRAS biology from the statistics alone — GDSC's own
+pathway labels were never used to build the endpoint. Trametinib, selumetinib,
+PD0325901, refametinib and CI-1040 come out as the most PDAC-selective compounds
+in the panel; venetoclax and the PI3K/AKT/mTOR series come out as the most
+resistant. It also reproduces the clinical observation that receptor-level
+inhibition fails in PDAC while direct MEK/ERK inhibition works.
+
+**3. Compute three descriptor families over 376 compounds.**
+
+| family | what it is | n |
+|---|---|---|
+| classical | RDKit 2D descriptors + ECFP4 | 132 + 2048 |
+| quantum | GFN2-xTB over a Boltzmann-weighted conformer ensemble; ΔSCF IP/EA; conceptual-DFT indices; conformer spread retained | 22 |
+| ionization | Dimorphite-DL titration → effective pKa, net charge and logD at pH 6.5 vs 7.4, **ion-trapping gradient** | 17 |
+
+A stratified subset is recomputed at **B3LYP/6-31G\*** on the same geometry, so
+the "your level of theory is too low" objection is answered with data rather
+than argument.
+
+**4. Test one pre-specified directional hypothesis, not 168 descriptors.**
+
+Ion trapping predicts a *sign* before any data is seen: a weak base gains
+cationic charge as pH falls, ionised molecules cross membranes poorly, so weak
+bases should lose potency. That is one one-sided test.
+
+| test | result |
+|---|---|
+| H1 ion-trapping gradient vs selectivity (one-sided, pre-specified) | ρ = +0.146, **p = 0.0023** |
+| high vs low ion-trapping tertile | Cliff's δ = +0.21, p = 0.0018 |
+| H2 weak bases (pKa 5–9) more PDAC-resistant | p = 0.013 |
+| H4 partial correlation given logP, MW, general potency | ρ = +0.174, p = 0.001 — **strengthens** |
+
+The effect is not a lipophilicity artefact: controlling for logP makes it larger,
+not smaller. No quantum descriptor survives the same control.
+
+**5. Run the specificity control that decides what it means.**
+
+Repeating H1 in all 25 lineages shows the weak-base penalty is **not
+pancreas-specific**. PAAD is the strongest of 25, but the pattern tracks tissue
+architecture: positive across solid epithelial lineages, reversed in
+haematological and neuroendocrine ones.
+
+> solid epithelial mean ρ = +0.058 · haematological mean ρ = −0.080 · **p = 6.0e-5**
+
+Since these are 2D cultures in buffered medium, tumour acidosis cannot be the
+cause. The reading that survives is cell-intrinsic lysosomal sequestration of
+weak bases, which adherent epithelial lines have far more capacity for than
+suspension-grown blood lines. That is a **stronger and more general** claim than
+the pancreas-only one it replaces — and it is the opposite of what the popular
+"PDAC is uniquely different" framing predicts.
+
+---
+
+## Repository layout
+
+```
+src/
+  config.py                 paths, constants, physiological pH values
+  s00_download.py           GDSC 8.5 bulk download
+  s01_build_endpoint.py     median polish + permutation inference
+  s02_fetch_structures.py   PubChem structure resolution
+  s03_signal_test.py        five gate tests (T1-T5)
+  descriptors.py            the three descriptor families
+  s04_compute_descriptors.py
+  s05_dft_validation.py     GFN2-xTB vs B3LYP/6-31G*
+  s06_benchmark.py          scaffold-split benchmark, Nadeau-Bengio tests
+  s07_mechanism.py          H1-H4 confirmatory tests
+  s08_figures.py            publication figures
+results/                    every table referenced above
+figures/                    fig1-fig8, png + pdf
+PROTOCOL.md                 what was decided before seeing model performance
+```
+
+## Reproducing
+
+```bash
+pip install -r requirements.txt
+cd src
+python s00_download.py          # ~50 MB from Sanger
+python s01_build_endpoint.py
+python s02_fetch_structures.py  # PubChem, rate-limited, ~20 min
+python s03_signal_test.py       # gate tests
+python s04_compute_descriptors.py
+python s05_dft_validation.py    # slow; B3LYP on ~50 molecules
+python s06_benchmark.py
+python s07_mechanism.py
+python s08_figures.py
+```
+
+Seeded throughout (`RANDOM_SEED = 20260819`).
+
+## Data sources
+
+All open access, no credentials required.
+
+- **GDSC release 8.5** — dose-response, cell-line and compound annotation,
+  Wellcome Sanger Institute, <https://www.cancerrxgene.org>
+- **PubChem PUG-REST** — structures
+- **ChEMBL 37** — used for the replication set
+
+## Methods notes worth knowing about
+
+- **Scaffold splits only.** Random splits are not reported. With congeneric
+  series in the data a random split measures scaffold memorisation.
+- **Nadeau–Bengio corrected t-tests.** Plain paired t-tests over overlapping CV
+  folds are anti-conservative and routinely produce p < 1e-6 for differences
+  that do not replicate.
+- **ΔSCF, not Koopmans.** GFN2-xTB eigenvalues sit on a contracted scale;
+  Koopmans-based electrophilicity comes out near 30 eV instead of 1–5 eV.
+- **Fold-local winsorisation.** RDKit's `Ipc` reaches 4.6e23 here and on its own
+  drove the ridge baseline to R² = −1.05 ± 5.94. Clipping is fit on the training
+  fold only, and fingerprint bits are excluded so sparse bits are not zeroed.
+- **Conformer ensembles.** Dipole moments vary by ~1.4 D (median) across
+  conformers of the same molecule. Single-conformer gas-phase descriptors, which
+  most published QSAR studies use, carry that much noise by construction.

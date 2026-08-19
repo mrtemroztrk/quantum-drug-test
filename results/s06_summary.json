@@ -1,0 +1,8 @@
+{
+  "n_compounds": 376,
+  "n_scaffolds": 357,
+  "ceiling_r2": 0.6744700631053824,
+  "best_model": "rf",
+  "best_features": "ECFP4",
+  "best_r2": 0.023662330679029054
+}
