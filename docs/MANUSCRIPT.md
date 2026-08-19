@@ -170,6 +170,19 @@ cationic amphiphiles are classic P-glycoprotein and BCRP substrates — but weak
 We therefore report 3.7 as a robust observation whose mechanism is open, with
 efflux the leading surviving candidate, and we retract the lysosomal reading.
 
+### 3.7c The reversal itself survives the control that killed the mechanism
+`results/s15_*.csv`
+
+Every haematological lineage in GDSC is grown in suspension, so the same
+confound could in principle explain 3.7. Held to the same standard as 3.7b, it
+does not: within adherent lines alone, epithelial lines sit at +0.024 and
+haematological lines at -0.051 (p = 1 x 10^-6, n = 306 vs 27), and
+susceptibility still varies across the nine adherent epithelial lineages
+(Kruskal-Wallis p = 0.010), a comparison in which culture format is constant.
+
+The asymmetry is the evidence. One control, applied to both a gene-set
+association and to our own headline result, removed one and left the other.
+
 ### 3.8 Semiempirical descriptors rank-order like DFT
 `Figure 7`, `results/s05_xtb_dft_agreement.csv`
 

@@ -1,0 +1,18 @@
+{
+  "entanglement": {
+    "haem_suspension_frac": 0.6682692307692307,
+    "epi_adherent_frac": 0.7066974595842956
+  },
+  "marginal": {
+    "p_lineage": 6.103124712793174e-34,
+    "p_growth": 4.835596973195215e-25
+  },
+  "within_adherent": {
+    "p": 9.9957719699696e-07,
+    "n_epi": 306,
+    "n_haem": 27,
+    "med_epi": 0.0241432273234538,
+    "med_haem": -0.0509521974636282
+  },
+  "adherent_epithelial_kruskal": 0.010365929270041123
+}

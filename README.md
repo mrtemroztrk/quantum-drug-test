@@ -131,8 +131,29 @@ dominant expression axis, not a pathway. The only association that survives
 growth properties, lineage and the top three expression PCs (57.6% of variance)
 is **ABC efflux transporter expression**, and it is weak (ρ = 0.10).
 
-So the lineage pattern is a robust observation whose mechanism remains open,
-with efflux the leading surviving candidate. We report it that way.
+**7. Apply the same killer control to our own headline finding.**
+
+The control that destroyed the lysosomal association — hold culture format
+fixed — threatens the lineage reversal too, because every haematological lineage
+in GDSC is grown in suspension. So we ran it on our own result:
+
+| comparison | n | p |
+|---|---|---|
+| epithelial > haematological, all lines | 433 vs 208 | 6.1e-34 |
+| adherent > suspension, all lines | 418 vs 158 | 4.8e-25 |
+| **epithelial > haematological, adherent lines only** | **306 vs 27** | **1e-06** |
+| susceptibility varies across the 9 adherent epithelial lineages (format constant) | 179 | 0.010 |
+
+**The reversal survives.** Inside adherent lines alone, epithelial lines sit at
++0.0241 and haematological lines at -0.0510. And
+susceptibility still varies across adherent epithelial lineages, a comparison in
+which culture format does not vary at all.
+
+That asymmetry is the point. The same control was applied to the lysosomal
+gene-set association and to the lineage reversal. One went to zero and the other
+did not — and we only know which is which because it was run on both. The
+lineage pattern stands; its mechanism is open, with efflux the leading
+surviving candidate.
 
 **7. Benchmark the three families honestly.**
 
