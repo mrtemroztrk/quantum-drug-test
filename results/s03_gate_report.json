@@ -1,0 +1,67 @@
+{
+  "T1": {
+    "n": 96,
+    "pearson": 0.5088305019240046,
+    "spearman": 0.2922002170374389,
+    "p_pearson": 1.2008978683334125e-07,
+    "reliability_single": 0.5088305019240046,
+    "reliability_consensus": 0.6744700631053824,
+    "r2_ceiling": 0.6744700631053824,
+    "sign_agreement": 0.7619047619047619
+  },
+  "T2": [
+    {
+      "dataset": "GDSC1",
+      "var_total": 6.591524441194546,
+      "var_drug": 5.117354073788345,
+      "var_line": 0.32659081259845785,
+      "var_residual": 1.4327126307455702,
+      "var_lineage_of_resid": 0.3524593223995245,
+      "pct_drug": 77.63536522457247,
+      "pct_line": 4.95470836089734,
+      "pct_residual": 21.73567956134177,
+      "pct_lineage_within_resid": 24.600838635456714
+    },
+    {
+      "dataset": "GDSC2",
+      "var_total": 7.427762666779237,
+      "var_drug": 5.6311876749410255,
+      "var_line": 0.7113715735639408,
+      "var_residual": 1.3789361342694337,
+      "var_lineage_of_resid": 0.2971865578383876,
+      "pct_drug": 75.81270333429721,
+      "pct_line": 9.57719848461986,
+      "pct_residual": 18.564622971015798,
+      "pct_lineage_within_resid": 21.551872523511634
+    }
+  ],
+  "T3": {
+    "paad_rank": 18,
+    "n_lineages": 25,
+    "paad_sd": 0.517922296965736,
+    "paad_frac_sig": 0.24897875816993464,
+    "median_lineage_sd": 0.5405448538686769
+  },
+  "T4": [
+    {
+      "dataset": "GDSC1",
+      "n": 114,
+      "r": 0.885083306036403
+    },
+    {
+      "dataset": "GDSC2",
+      "n": 34,
+      "r": 0.4427221932771106
+    }
+  ],
+  "T5": {
+    "erk_mapk_in_top30": 9,
+    "erk_mapk_total": 18,
+    "n_drugs": 501,
+    "p_hypergeom": 9.571221301358721e-08,
+    "p_mannwhitney": 2.6297309319335418e-06,
+    "p_rtk_vs_erk": 4.47182043272636e-05,
+    "median_erk": -0.6105884704940476,
+    "median_rtk": 0.08408191677171885
+  }
+}

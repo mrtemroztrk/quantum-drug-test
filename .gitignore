@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Raw third-party datasets are re-downloadable via src/s00_download.py
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+*.xlsx
+*.parquet
+!results/*.parquet
