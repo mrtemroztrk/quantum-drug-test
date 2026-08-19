@@ -1,0 +1,13 @@
+{
+  "n_records": 8859,
+  "n_compounds": 6280,
+  "n_documents": 906,
+  "top10_doc_share": 0.10111464968152867,
+  "per_line": {
+    "MIA PaCa-2": 3346,
+    "PANC-1": 2646,
+    "BxPC-3": 1467,
+    "AsPC-1": 721,
+    "CAPAN-1": 679
+  }
+}

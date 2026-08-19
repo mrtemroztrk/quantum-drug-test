@@ -1,0 +1,9 @@
+endpoint,endpoint_label,split,model,r2
+potency_pdac,raw pancreatic potency  (the usual design),random,ridge,0.194208947930068
+potency_pdac,raw pancreatic potency  (the usual design),random,lgbm,0.28310689005182366
+potency_pdac,raw pancreatic potency  (the usual design),scaffold,ridge,0.11829624398541276
+potency_pdac,raw pancreatic potency  (the usual design),scaffold,lgbm,0.19594096066222702
+selectivity,corrected PDAC selectivity,random,ridge,0.03916598309231215
+selectivity,corrected PDAC selectivity,random,lgbm,-0.04643558741269249
+selectivity,corrected PDAC selectivity,scaffold,ridge,-0.002681929270524053
+selectivity,corrected PDAC selectivity,scaffold,lgbm,-0.16016456881619862

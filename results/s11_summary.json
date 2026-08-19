@@ -1,0 +1,8 @@
+{
+  "n_variants": 5,
+  "ion_sign_consistent": 5,
+  "ion_significant": 4,
+  "gap_sign_consistent": 4,
+  "gap_significant": 3,
+  "e1_e5_agreement": 0.41914376935623393
+}

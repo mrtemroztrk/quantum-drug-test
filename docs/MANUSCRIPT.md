@@ -119,7 +119,22 @@ PAAD ranks 18/25 by spread of selectivity scores; haematological lineages show
 far more lineage-specific pharmacology. `results/t3_lineage_comparison.csv`
 
 ### 3.5 No descriptor family predicts selectivity out of scaffold
-`[BENCHMARK]` `Figure 6`
+`Figure 6`, `results/s06_benchmark.csv`, `results/s06_headtohead.csv`
+
+Across 3 learners x 10 feature sets, the best out-of-scaffold R^2 is
+**+0.024** (random forest on ECFP4), i.e. 3.5% of the reliability ceiling.
+Every feature set is statistically indistinguishable from the
+CLASSICAL+ECFP4 baseline under the Nadeau-Bengio corrected test, on both R^2
+and Spearman. The ionization block gives the largest positive rank shift
+(delta rho = +0.103) but does not reach significance after correction
+(p = 0.18). Permuted-label controls collapse to R^2 = -0.01 to -0.18,
+confirming no leakage.
+
+Note the apparent tension with 3.6 below: a single pre-specified directional
+test detects a small effect that a 2,048-feature model under scaffold splits
+cannot exploit. That is the expected pattern for a real but small effect, not
+a contradiction - and it is an argument for stating hypotheses rather than
+screening descriptors.
 
 ### 3.6 A pre-specified ionisation effect is confirmed
 `Figure 4`. H1 ρ = +0.146, one-sided p = 0.0023; tertile Cliff's δ = +0.21;
@@ -130,10 +145,36 @@ partial correlation given logP/MW/potency ρ = +0.174, p = 0.001.
 p = 6.0 × 10⁻⁵.
 
 ### 3.8 Semiempirical descriptors rank-order like DFT
-`[BENCHMARK]` `Figure 7`
+`Figure 7`, `results/s05_xtb_dft_agreement.csv`
 
 ### 3.9 Single-conformer descriptors carry substantial noise
 `Figure 8`. Median across-conformer SD of the dipole moment is ~1.4 D.
+
+### 3.10 What the standard design would have reported
+`Figure 9`, `results/s10_naive_2x2.csv`
+
+Holding features and learner fixed and changing only the endpoint and the
+split, the conventional framing (raw pancreatic potency, random split) yields
+**R^2 = +0.283** while the corrected framing yields
+**R^2 = -0.003**.
+
+The transfer test settles what the first number means. A model trained only on
+pancreatic potency predicts pancreatic potency at r = +0.472
+and *non-pancreatic* potency at r = +0.475 - indistinguishable -
+while carrying almost no information about pancreatic selectivity
+(r = +0.031). Across compounds, pancreatic and non-pancreatic
+potency correlate at **r = 0.973**. On this evidence,
+"active against pancreatic cancer" and "active against anything" are very
+nearly the same variable.
+
+### 3.11 The finding does not depend on the endpoint definition
+`Figure 10`, `results/s11_endpoint_robustness.csv`
+
+Across five endpoint constructions the ionization effect has the predicted sign
+in 5/5 and reaches one-sided p < 0.05 in 4/5. The single failure (E3) is the
+one definition that does not remove the cell-line effect, which is mechanistically
+consistent. The HOMO-LUMO gap association is comparably sign-stable (4/5) but
+does not survive the lipophilicity control and adds nothing multivariately.
 
 ## 4. Discussion
 

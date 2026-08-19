@@ -1,0 +1,9 @@
+{
+  "n": 376,
+  "best_naive_r2": 0.28310689005182366,
+  "best_honest_r2": -0.002681929270524053,
+  "transfer_r_pdac": 0.472007109879931,
+  "transfer_r_other": 0.4753836664508171,
+  "transfer_r_selectivity": 0.030874849258720756,
+  "endpoint_correlation": 0.973194058952809
+}

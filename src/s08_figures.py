@@ -222,26 +222,36 @@ def fig6_benchmark():
     order = ["ECFP4", "CLASSICAL", "CLASSICAL+ECFP4", "QM", "ION", "QM+ION",
              "CLASSICAL+QM", "CLASSICAL+ION", "CLASSICAL+QM+ION", "ALL"]
     order = [o for o in order if o in set(b.features)]
-    models = sorted(b.model.unique())
-    fig, ax = plt.subplots(figsize=(7.6, 3.6))
-    w = 0.8 / len(models)
+    models = ["ridge", "rf", "lgbm"]
     pal = {"ridge": C["grey"], "rf": C["epi"], "lgbm": C["pdac"]}
-    for j, m in enumerate(models):
-        sub = b[b.model == m].set_index("features").reindex(order)
-        xs = np.arange(len(order)) + (j - (len(models) - 1) / 2) * w
-        ax.bar(xs, sub.r2_mean, width=w, yerr=sub.r2_sd / np.sqrt(50),
-               color=pal.get(m, C["grey"]), label=m, capsize=1.6,
-               error_kw=dict(lw=.7, ecolor=C["dark"]))
-    ax.axhline(0, color="k", lw=.8)
-    ax.axhline(ceiling, color=C["ok"], lw=1.3, ls="--")
-    ax.text(len(order) - .5, ceiling, f" reliability ceiling ({ceiling:.2f})",
-            color=C["ok"], fontsize=7.5, va="bottom", ha="right")
-    ax.set_xticks(np.arange(len(order)))
-    ax.set_xticklabels(order, rotation=30, ha="right", fontsize=7.5)
-    ax.set_ylabel("$R^2$, scaffold-grouped CV")
-    ax.set_title("No descriptor family predicts PDAC selectivity out of scaffold",
-                 loc="left")
-    ax.legend(fontsize=7.5, ncol=3, loc="upper left")
+    fig, axes = plt.subplots(2, 1, figsize=(7.8, 5.6), sharex=True)
+    w = 0.8 / len(models)
+
+    for ax, metric, ylab in [
+            (axes[0], "r2_mean", "$R^2$, scaffold-grouped CV"),
+            (axes[1], "spearman_mean", "Spearman $\\rho$, scaffold-grouped CV")]:
+        sd = metric.replace("_mean", "_sd")
+        for j, m in enumerate(models):
+            sub = b[b.model == m].set_index("features").reindex(order)
+            xs = np.arange(len(order)) + (j - (len(models) - 1) / 2) * w
+            ax.bar(xs, sub[metric], width=w, yerr=sub[sd] / np.sqrt(50),
+                   color=pal[m], label=m, capsize=1.6,
+                   error_kw=dict(lw=.7, ecolor=C["dark"]))
+        ax.axhline(0, color="k", lw=.8)
+        ax.set_ylabel(ylab)
+
+    axes[0].axhline(ceiling, color=C["ok"], lw=1.3, ls="--")
+    axes[0].text(len(order) - .5, ceiling - .02,
+                 f"reliability ceiling ({ceiling:.2f})", color=C["ok"],
+                 fontsize=7.5, va="top", ha="right")
+    axes[0].set_ylim(-0.22, ceiling + 0.10)
+    axes[0].set_title("a  No feature set approaches the reliability ceiling", loc="left")
+    axes[0].legend(fontsize=7.5, ncol=3, loc="upper left")
+    axes[1].set_title("b  Rank correlation: the ionization block is the only one that "
+                      "moves,\n     and not significantly after correction "
+                      "($p$ = 0.18)", loc="left")
+    axes[1].set_xticks(np.arange(len(order)))
+    axes[1].set_xticklabels(order, rotation=30, ha="right", fontsize=7.5)
     _save(fig, "fig6_benchmark")
 
 
@@ -297,10 +307,81 @@ def fig8_conformer():
     _save(fig, "fig8_conformer_sensitivity")
 
 
+# ---------------------------------------------------------------- Figure 9
+def fig9_naive_design():
+    f = RESULTS / "s10_naive_2x2.csv"
+    if not f.exists():
+        print("  (naive-design results not ready, skipping fig9)")
+        return
+    t = pd.read_csv(f)
+    js = json.loads((RESULTS / "s10_naive_design.json").read_text())
+    fig, axes = plt.subplots(1, 2, figsize=(8.2, 3.2),
+                             gridspec_kw={"width_ratios": [1.15, 1]})
+
+    ax = axes[0]
+    piv = (t.groupby(["endpoint", "split"]).r2.max().unstack()
+            .reindex(["potency_pdac", "selectivity"])
+            .reindex(columns=["random", "scaffold"]))
+    x = np.arange(2); w = .36
+    for j, sp in enumerate(["random", "scaffold"]):
+        ax.bar(x + (j - .5) * w, piv[sp], width=w,
+               color=[C["haem"], C["epi"]][j], label=f"{sp} split")
+        for xi, v in zip(x + (j - .5) * w, piv[sp]):
+            ax.text(xi, v + .012, f"{v:+.2f}", ha="center", va="bottom",
+                    fontsize=7.5)
+    ax.axhline(0, color="k", lw=.8)
+    ax.set_xticks(x)
+    ax.set_xticklabels(["raw pancreatic potency\n(the usual design)",
+                        "corrected PDAC\nselectivity"], fontsize=8)
+    ax.set_ylim(min(0, piv.min().min()) - .03, piv.max().max() * 1.22)
+    ax.set_ylabel("$R^2$ (best of ridge / LightGBM)")
+    ax.set_title("a  The same features, four framings", loc="left")
+    ax.legend(fontsize=7.5, loc="upper right")
+
+    ax = axes[1]
+    bars = {"pancreatic\npotency": js["transfer_r_pdac"],
+            "NON-pancreatic\npotency": js["transfer_r_other"],
+            "PDAC\nselectivity": js["transfer_r_selectivity"]}
+    cols = [C["pdac"], C["haem"], C["grey"]]
+    ax.bar(range(3), list(bars.values()), color=cols, width=.6)
+    for i, v in enumerate(bars.values()):
+        ax.text(i, v + .02, f"{v:+.2f}", ha="center", fontsize=8)
+    ax.axhline(0, color="k", lw=.8)
+    ax.set_xticks(range(3)); ax.set_xticklabels(list(bars), fontsize=7.5)
+    ax.set_ylabel("correlation of out-of-fold predictions")
+    ax.set_ylim(min(0, min(bars.values())) - .1, max(bars.values()) + .18)
+    ax.set_title("b  A model trained only on pancreatic potency\n"
+                 "transfers to lineages it never saw", loc="left")
+    _save(fig, "fig9_naive_design")
+
+
+# --------------------------------------------------------------- Figure 10
+def fig10_robustness():
+    f = RESULTS / "s11_endpoint_robustness.csv"
+    if not f.exists():
+        print("  (robustness results not ready, skipping fig10)")
+        return
+    t = pd.read_csv(f).iloc[::-1]
+    fig, ax = plt.subplots(figsize=(6.0, 2.9))
+    y = np.arange(len(t))
+    ax.barh(y - .19, t.rho_ion_delta_charge, height=.36,
+            color=C["pdac"], label="ion-trapping gradient")
+    ax.barh(y + .19, t.rho_qm_gap, height=.36,
+            color=C["epi"], label="HOMO-LUMO gap")
+    ax.axvline(0, color="k", lw=.7)
+    ax.set_yticks(y); ax.set_yticklabels(t.label, fontsize=7.5)
+    ax.set_xlabel("Spearman $\\rho$ with PDAC selectivity")
+    ax.set_title("The ionization effect survives every endpoint definition;\n"
+                 "the quantum one appears under none", loc="left")
+    ax.legend(fontsize=7.5, loc="lower right")
+    _save(fig, "fig10_endpoint_robustness")
+
+
 def main():
     print("rendering figures ...")
     for fn in (fig1_variance, fig2_replication, fig3_pathway, fig4_iontrapping,
-               fig5_lineage, fig6_benchmark, fig7_dft, fig8_conformer):
+               fig5_lineage, fig6_benchmark, fig7_dft, fig8_conformer,
+               fig9_naive_design, fig10_robustness):
         try:
             fn()
         except Exception as exc:                             # noqa: BLE001

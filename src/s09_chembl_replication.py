@@ -151,11 +151,13 @@ def main() -> None:
     print(f"  measured on >=2 pancreatic lines: {(out.n_lines >= 2).sum():,}")
     print(f"  pChEMBL range {out.pchembl_pdac_mean.min():.2f} - "
           f"{out.pchembl_pdac_mean.max():.2f}, sd = {out.pchembl_pdac_mean.std():.2f}")
-    print(f"\nSERIES CONCENTRATION: the 10 largest source papers contribute "
-          f"{top10*100:.0f}% of all compounds.")
-    print("  This is why random splits are meaningless on ChEMBL cell-line data:")
-    print("  a random split puts congeneric analogues from the same paper on both")
-    print("  sides, and the model scores well by recognising the series.")
+    print(f"\nSERIES STRUCTURE: the 10 largest source papers contribute "
+          f"{top10*100:.0f}% of all compounds;")
+    print(f"  median compounds per paper = {per_doc.median():.0f}, "
+          f"90th percentile = {per_doc.quantile(0.9):.0f}.")
+    print("  No single paper dominates, but compounds still arrive in congeneric")
+    print("  batches, so a random split routinely puts close analogues on both")
+    print("  sides of it. Scaffold splits are used throughout for that reason.")
 
     summary = dict(n_records=int(len(act)), n_compounds=int(len(out)),
                    n_documents=int(act.document_chembl_id.nunique()),
