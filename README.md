@@ -70,7 +70,12 @@ inhibition fails in PDAC while direct MEK/ERK inhibition works.
 
 A stratified subset is recomputed at **B3LYP/6-31G\*** on the same geometry, so
 the "your level of theory is too low" objection is answered with data rather
-than argument.
+than argument. On 31 molecules, GFN2-xTB and DFT agree on **rank**
+(Spearman 0.84-0.96) while differing by a near-constant offset in absolute
+terms (for the orbital energies MAE equals the bias exactly). A constant offset
+is absorbed by any model, so the null benchmark below cannot be blamed on the
+level of theory — DFT descriptors would have ordered these compounds almost
+identically.
 
 **4. Test one pre-specified directional hypothesis, not 168 descriptors.**
 

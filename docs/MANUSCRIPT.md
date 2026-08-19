@@ -186,6 +186,29 @@ association and to our own headline result, removed one and left the other.
 ### 3.8 Semiempirical descriptors rank-order like DFT
 `Figure 7`, `results/s05_xtb_dft_agreement.csv`
 
+The obvious escape from a null result on quantum descriptors is that GFN2-xTB is
+too crude and real DFT would have worked. We closed it. On 31 molecules
+recomputed at B3LYP/6-31G* (RI-J) on the identical geometry:
+
+| property | Pearson r | Spearman rho | MAE | bias |
+|---|---|---|---|---|
+| E_HOMO | 0.924 | 0.904 | 4.33 eV | -4.33 eV |
+| E_LUMO | 0.970 | 0.962 | 6.30 eV | -6.30 eV |
+| HOMO-LUMO gap | 0.891 | 0.853 | 1.97 eV | -1.97 eV |
+| dipole moment | 0.871 | 0.840 | 0.93 D | +0.32 D |
+
+Absolute agreement is poor and expected to be: GFN2-xTB eigenvalues sit on a
+contracted scale, and for the orbital energies the mean absolute error equals
+the bias exactly, i.e. the discrepancy is a constant offset rather than scatter.
+Rank agreement is what a QSAR descriptor needs, and it is high
+(rho = 0.84-0.96).
+
+A constant offset is absorbed by any model, and any descriptor set that orders
+molecules the same way produces the same model. The null benchmark in 3.5
+therefore cannot be attributed to the level of theory: DFT descriptors would
+have ranked these compounds almost identically and would have given
+substantially the same result.
+
 ### 3.9 Single-conformer descriptors carry substantial noise
 `Figure 8`. Median across-conformer SD of the dipole moment is ~1.4 D.
 

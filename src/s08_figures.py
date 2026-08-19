@@ -266,7 +266,7 @@ def fig7_dft():
              ("qm_e_lumo", "dft_e_lumo", "$E_{LUMO}$ (eV)"),
              ("qm_gap", "dft_gap", "HOMO-LUMO gap (eV)"),
              ("qm_dipole", "dft_dipole", "dipole moment (D)")]
-    fig, axes = plt.subplots(1, 4, figsize=(11, 2.8))
+    fig, axes = plt.subplots(1, 4, figsize=(11, 3.1))
     for ax, (a, b, lab) in zip(axes, pairs):
         m = d[[a, b]].dropna()
         ax.scatter(m[a], m[b], s=18, c=C["epi"], alpha=.65, edgecolor="none")
@@ -279,7 +279,9 @@ def fig7_dft():
                 va="top", fontsize=7.5,
                 bbox=dict(fc="white", ec=C["grey"], lw=.5, alpha=.9, pad=2))
     fig.suptitle(f"Semiempirical vs DFT on the same geometry (n = {len(d)}): "
-                 "ranks transfer, absolute values do not", x=.01, ha="left", fontsize=10)
+                 "ranks transfer, absolute values do not",
+                 x=.01, y=1.06, ha="left", fontsize=10)
+    fig.subplots_adjust(top=0.80, wspace=0.34)
     _save(fig, "fig7_xtb_vs_dft")
 
 
