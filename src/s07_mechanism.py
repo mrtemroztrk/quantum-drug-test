@@ -185,6 +185,44 @@ def main() -> None:
     pd.DataFrame(rows).to_csv(RESULTS / "s07_partial_correlations.csv", index=False)
     out["H4"] = rows
 
+    # ------------------------------------------------------------------- H5
+    print("\n" + "=" * 78)
+    print("H5  STABILITY: is H1 carried by one congeneric series or a few compounds?")
+    print("=" * 78)
+    from s06_benchmark import scaffold_groups
+    xv, yv = df.ion_delta_charge.to_numpy(float), y
+    ok = np.isfinite(xv) & np.isfinite(yv)
+    xv, yv = xv[ok], yv[ok]
+    groups = scaffold_groups(df.smiles_std[ok])
+    rng = np.random.default_rng(20260819)
+
+    boot = np.array([stats.spearmanr(xv[i], yv[i]).statistic
+                     for i in (rng.integers(0, len(xv), (10000, len(xv))))])
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    print(f"  bootstrap rho = {np.median(boot):+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]  "
+          f"({(boot > 0).mean()*100:.1f}% of resamples positive)")
+
+    # leave-one-scaffold-out: no single congeneric series may carry the effect
+    jk = []
+    for g in np.unique(groups):
+        m = groups != g
+        if m.sum() > 30:
+            jk.append(stats.spearmanr(xv[m], yv[m]).statistic)
+    jk = np.array(jk)
+    print(f"  leave-one-scaffold-out: rho ranges [{jk.min():+.4f}, {jk.max():+.4f}] "
+          f"over {len(jk)} scaffolds; {(jk > 0).mean()*100:.1f}% stay positive")
+
+    # single-compound influence
+    infl = np.array([stats.spearmanr(np.delete(xv, i), np.delete(yv, i)).statistic
+                     for i in range(len(xv))])
+    print(f"  leave-one-compound-out: max shift in rho = "
+          f"{np.abs(infl - stats.spearmanr(xv, yv).statistic).max():.4f}")
+    out["H5"] = dict(boot_median=float(np.median(boot)), ci_lo=float(lo),
+                     ci_hi=float(hi), frac_positive=float((boot > 0).mean()),
+                     jk_min=float(jk.min()), jk_max=float(jk.max()),
+                     max_single_compound_shift=float(
+                         np.abs(infl - stats.spearmanr(xv, yv).statistic).max()))
+
     (RESULTS / "s07_mechanism.json").write_text(json.dumps(out, indent=2, default=float))
     print(f"\nwrote {RESULTS/'s07_mechanism.json'}")
 

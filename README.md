@@ -80,9 +80,13 @@ bases should lose potency. That is one one-sided test.
 | high vs low ion-trapping tertile | Cliff's δ = +0.21, p = 0.0018 |
 | H2 weak bases (pKa 5–9) more PDAC-resistant | p = 0.013 |
 | H4 partial correlation given logP, MW, general potency | ρ = +0.174, p = 0.001 — **strengthens** |
+| H5 bootstrap (10,000 resamples) | ρ = +0.145, 95% CI [+0.043, +0.245] |
+| H5 leave-one-scaffold-out (357 scaffolds) | ρ ∈ [+0.139, +0.154], 100% stay positive |
+| H5 leave-one-compound-out | max shift in ρ = 0.0079 |
 
 The effect is not a lipophilicity artefact: controlling for logP makes it larger,
-not smaller. No quantum descriptor survives the same control.
+not smaller. It is not carried by one congeneric series, and no single compound
+moves it. No quantum descriptor survives the same controls.
 
 **5. Run the specificity control that decides what it means.**
 
@@ -99,6 +103,45 @@ weak bases, which adherent epithelial lines have far more capacity for than
 suspension-grown blood lines. That is a **stronger and more general** claim than
 the pancreas-only one it replaces — and it is the opposite of what the popular
 "PDAC is uniquely different" framing predicts.
+
+**6. Benchmark the three families honestly.**
+
+Three learners × ten feature sets, Bemis–Murcko scaffold-grouped 10-fold CV × 5
+repeats, compared by Nadeau–Bengio corrected resampled t-test:
+
+> Best out-of-scaffold R² = **+0.024** (random forest on ECFP4) — **3.5% of the
+> reliability ceiling**. Every feature set is statistically indistinguishable
+> from the classical baseline on both R² and Spearman. Permuted-label controls
+> collapse to R² ≤ 0.
+
+The ionization block gives the largest rank improvement (Δρ = +0.103) but does
+not reach significance after correction (p = 0.18). A single pre-specified
+directional test detects the effect; a 2,048-feature model under scaffold splits
+cannot exploit it. That is what a real-but-small effect looks like, and it is an
+argument for stating hypotheses rather than screening descriptors.
+
+**7. Show what the standard design would have reported.**
+
+Holding features and learner fixed and changing only the endpoint and the split:
+
+| framing | R² |
+|---|---|
+| raw pancreatic potency + random split (**the usual design**) | **+0.283** |
+| corrected PDAC selectivity + scaffold split | **-0.003** |
+
+And the test that settles what the first number means — a model trained *only*
+on pancreatic potency, evaluated out-of-fold:
+
+| predicts | r |
+|---|---|
+| pancreatic potency | +0.472 |
+| **non-pancreatic** potency | +0.475 |
+| PDAC selectivity | +0.031 |
+
+It transfers perfectly to lineages it never saw and knows nothing about
+pancreatic selectivity. Across compounds, pancreatic and non-pancreatic potency
+correlate at **r = 0.973**. "Active against pancreatic cancer" and
+"active against anything" are very nearly the same variable.
 
 ---
 
@@ -117,6 +160,12 @@ src/
   s06_benchmark.py          scaffold-split benchmark, Nadeau-Bengio tests
   s07_mechanism.py          H1-H4 confirmatory tests
   s08_figures.py            publication figures
+  s09_chembl_replication.py ChEMBL tier-2 dataset (6,280 compounds)
+  s10_naive_design.py       what the standard design would report
+  s11_endpoint_robustness.py  five endpoint definitions
+  s12_chembl_analysis.py    tier-2 benchmark
+tests/test_statistics.py    ground-truth checks for every statistical helper
+run_all.sh                  one-command reproduction
 results/                    every table referenced above
 figures/                    fig1-fig8, png + pdf
 PROTOCOL.md                 what was decided before seeing model performance
