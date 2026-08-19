@@ -1,0 +1,25 @@
+{
+  "drug_blind": {
+    "r_interaction": 0.04322744702271933,
+    "rho_interaction": 0.03716615066363515,
+    "r_main_effect_only": 0.01034173244776329,
+    "rho_main_effect_only": 0.0042238150889579015
+  },
+  "beta_within_adherent": {
+    "rho": 0.18640882477355067,
+    "p": 0.0001263964188938088,
+    "n": 418
+  },
+  "line_blind": {
+    "rho_beta_from_expression": 0.4044061829374299,
+    "p_beta": 1.6740691369981659e-31,
+    "r_response": 0.04450296852441041,
+    "rho_response": 0.03682089656814779,
+    "n_lines": 766
+  },
+  "constant_baseline": {
+    "r": 0.010300306355958768,
+    "rho": 0.003897421461202259,
+    "verdict": "the per-line term adds real information"
+  }
+}

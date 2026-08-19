@@ -1,0 +1,11 @@
+{
+  "n_lineages": 25,
+  "n_learnable": 3,
+  "median_best_r2": -0.004675121505069453,
+  "median_ceiling": 0.6736563888468867,
+  "learnable": [
+    "SCLC",
+    "LGG",
+    "HNSC"
+  ]
+}

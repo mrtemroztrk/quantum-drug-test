@@ -199,6 +199,45 @@ pancreatic selectivity. Across compounds, pancreatic and non-pancreatic potency
 correlate at **r = 0.973**. "Active against pancreatic cancer" and
 "active against anything" are very nearly the same variable.
 
+**9. Ask whether ANY cancer type is different.**
+
+The PDAC benchmark is one case; the same machinery answers it for every lineage
+in GDSC, each against its own reliability ceiling.
+
+> Across **25 lineages**: median best out-of-scaffold R² = **-0.005**.
+> The best anywhere is **+0.066** (SCLC), 8% of that lineage's own
+> ceiling. **No lineage exceeds R² = 0.10.** Median reliability ceiling 0.674.
+
+Learnability does not track the reliability ceiling (ρ = 0.26, p = 0.21), so this
+is not an assay-noise limitation — several lineages have *more* reproducible
+endpoints than PDAC (COREAD 0.84, KIRC 0.84, ALL 0.82) and are no more
+predictable. The PDAC null is not a peculiarity of pancreatic cancer; it is what
+this task looks like everywhere.
+
+Rank correlation tells a softer story: Spearman is positive in 24/25
+lineages (median +0.168). There is a weak, consistent ability to *order*
+compounds that never becomes calibrated prediction.
+
+**10. Convert the ionization finding into something predictive.**
+
+The effect is an interaction, so a compound-level model cannot exploit it by
+construction. Tested properly on the drug × cell-line matrix, with the circular
+version avoided — each line's susceptibility β is estimated only from training
+compounds, or for held-out lines predicted from expression alone:
+
+| test | result |
+|---|---|
+| drug-blind: ionization × line susceptibility | r = +0.0432 vs +0.0103 without the interaction |
+| **line-blind: β predicted from expression** | **ρ = +0.404, p = 1.7e-31** |
+| …within adherent lines only (control) | **ρ = +0.186, p = 1.3e-04** |
+| per-line β vs one global constant | r = +0.0445 vs +0.0103 |
+
+So a cell line's susceptibility to ionized compounds is a **real,
+transcriptome-encoded property** — most of the marginal ρ = 0.40 was lineage
+being read back out of expression, but ρ = 0.19 survives inside adherent lines
+alone. The effect on actual response prediction remains small (r ≈ 0.04): a real
+mechanism of modest magnitude, which is what we report.
+
 ---
 
 ## Repository layout
@@ -222,6 +261,9 @@ src/
   s12_chembl_analysis.py    tier-2 benchmark
   genesets.py               lysosomal, efflux and control gene sets
   s14_lysosome_mechanism.py direct test of the proposed mechanism
+  s15_growth_format_check.py  the same control applied to our own finding
+  s16_all_lineages.py       the benchmark repeated for all 25 lineages
+  s17_interaction_term.py   non-circular test of predictive value
 tests/test_statistics.py    ground-truth checks for every statistical helper
 run_all.sh                  one-command reproduction
 results/                    every table referenced above
