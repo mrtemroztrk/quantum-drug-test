@@ -1,6 +1,7 @@
 # General cytotoxicity, not quantum structure, dominates pancreatic cancer drug-sensitivity models
 
-*Draft manuscript — sections marked `[BENCHMARK]` are filled from `results/s06_*.csv`.*
+*Draft manuscript. Section 3.8 awaits the DFT validation run; everything else
+is filled from `results/`.*
 
 ---
 
@@ -144,6 +145,31 @@ partial correlation given logP/MW/potency ρ = +0.174, p = 0.001.
 `Figure 5`. Solid epithelial ρ = +0.058 vs haematological ρ = −0.080,
 p = 6.0 × 10⁻⁵.
 
+### 3.7b The obvious mechanism for it is wrong
+`Figure 11`, `results/s14_*.csv`
+
+Lysosomal sequestration is the natural reading of 3.7 and we tested it rather
+than asserting it. Each of 766 cell lines was given its own weak-base
+susceptibility — the correlation across compounds between the ion-trapping
+gradient and the interaction residual — a quantity that uses no lineage label
+and replicates across the two screens (ρ = 0.28, p = 1.7 × 10⁻¹⁵). It was then
+regressed on Cell Model Passports RNA-seq gene-set scores.
+
+The marginal correlation with lysosomal expression is strong (ρ = +0.19,
+q = 2.7 × 10⁻⁷) and **entirely spurious**. Inside adherent lines alone it is
+ρ = −0.022 (p = 0.66); after partialling growth properties, lineage and the
+first three expression principal components (57.6% of variance) it is
+ρ = −0.028 (p = 0.45). Two subunits of the same V-ATPase complex correlate in
+opposite directions (ATP6V0A2 −0.28, ATP6V0A4 +0.25), and 109 of 182 genes
+reach FDR < 0.05: this is one dominant expression axis, not a pathway.
+
+The only association surviving every control is **ABC efflux transporter
+expression** (ρ = +0.097, p = 0.007), which is mechanistically coherent —
+cationic amphiphiles are classic P-glycoprotein and BCRP substrates — but weak.
+
+We therefore report 3.7 as a robust observation whose mechanism is open, with
+efflux the leading surviving candidate, and we retract the lysosomal reading.
+
 ### 3.8 Semiempirical descriptors rank-order like DFT
 `Figure 7`, `results/s05_xtb_dft_agreement.csv`
 
@@ -186,14 +212,20 @@ does not survive the lipophilicity control and adds nothing multivariately.
    directional, pre-specified, and independent of lipophilicity — but it is not
    pancreatic. Claiming pancreatic specificity would have been the easy paper
    and the wrong one.
-3. **Why tumour acidosis cannot be the mechanism here**, and what can:
-   lysosomal sequestration capacity differs sharply between adherent epithelial
-   and suspension-grown haematological lines.
+3. **Why tumour acidosis cannot be the mechanism here**, and why the obvious
+   replacement is also wrong. Lysosomal sequestration predicts exactly the
+   observed lineage pattern and fails its own direct test; reporting it on the
+   strength of the pattern alone would have been the easy paper and the wrong
+   one. The episode is worth stating explicitly, because a lineage-correlated
+   gene set will almost always look supportive until culture format and the
+   global expression axis are removed.
 4. **What this implies for study design**: report the reliability ceiling;
    use scaffold splits; decompose the endpoint before modelling it; and state a
    directional hypothesis instead of screening hundreds of descriptors.
 5. **Limitations** (see PROTOCOL.md §8): 376 compounds; pKa prediction bias;
-   monolayer culture; GDSC censoring.
+   monolayer culture; GDSC censoring; and the mechanism behind the epithelial /
+   haematological reversal remains unidentified. Efflux is the surviving
+   candidate at ρ ≈ 0.10, which is suggestive rather than established.
 
 ## 5. Data and code availability
 

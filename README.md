@@ -102,13 +102,39 @@ haematological and neuroendocrine ones.
 > solid epithelial mean ρ = +0.058 · haematological mean ρ = −0.080 · **p = 6.0e-5**
 
 Since these are 2D cultures in buffered medium, tumour acidosis cannot be the
-cause. The reading that survives is cell-intrinsic lysosomal sequestration of
-weak bases, which adherent epithelial lines have far more capacity for than
-suspension-grown blood lines. That is a **stronger and more general** claim than
-the pancreas-only one it replaces — and it is the opposite of what the popular
+cause: the mechanism has to be cell-intrinsic. That is a **more general** claim
+than the pancreas-only one it replaces — and the opposite of what the popular
 "PDAC is uniquely different" framing predicts.
 
-**6. Benchmark the three families honestly.**
+**6. Test the obvious mechanism directly — and report that it fails.**
+
+The natural explanation is lysosomal sequestration: adherent epithelial lines
+have far more lysosomal capacity than suspension-grown blood lines. We tested it
+against Cell Model Passports RNA-seq (766 lines, 182 genes) rather than leaving
+it as a story. Each line gets its own weak-base susceptibility, computed across
+compounds on the interaction residual, so no lineage label enters the analysis.
+That per-line quantity replicates across the two screens (ρ = 0.28, p = 1.7e-15).
+
+| gene set | marginal ρ | adherent lines only | + growth, lineage, PC1–3 |
+|---|---|---|---|
+| LYSOSOME | +0.190 *** | **−0.022 (p = 0.66)** | −0.028 (p = 0.45) |
+| LYSO_HYDROLASE | +0.212 *** | — | −0.047 (p = 0.20) |
+| V_ATPASE | +0.134 *** | +0.040 (p = 0.42) | +0.077 (p = 0.034) |
+| **ABC_EFFLUX** (competing) | **+0.313** *** | **+0.158 (p = 0.001)** | **+0.097 (p = 0.007)** |
+| PROTEASOME / RIBOSOME / OXPHOS / GOLGI (controls) | mixed | ns | — |
+
+**The lysosomal hypothesis is refuted by its own test.** The marginal
+correlation is entirely explained by culture format and lineage; inside adherent
+lines it is zero. Two subunits of the same V-ATPase complex correlate in
+opposite directions, and 109 of 182 genes reach FDR < 0.05 — the signature of one
+dominant expression axis, not a pathway. The only association that survives
+growth properties, lineage and the top three expression PCs (57.6% of variance)
+is **ABC efflux transporter expression**, and it is weak (ρ = 0.10).
+
+So the lineage pattern is a robust observation whose mechanism remains open,
+with efflux the leading surviving candidate. We report it that way.
+
+**7. Benchmark the three families honestly.**
 
 Three learners × ten feature sets, Bemis–Murcko scaffold-grouped 10-fold CV × 5
 repeats, compared by Nadeau–Bengio corrected resampled t-test:
@@ -124,7 +150,7 @@ directional test detects the effect; a 2,048-feature model under scaffold splits
 cannot exploit it. That is what a real-but-small effect looks like, and it is an
 argument for stating hypotheses rather than screening descriptors.
 
-**7. Show what the standard design would have reported.**
+**8. Show what the standard design would have reported.**
 
 Holding features and learner fixed and changing only the endpoint and the split:
 
@@ -168,6 +194,8 @@ src/
   s10_naive_design.py       what the standard design would report
   s11_endpoint_robustness.py  five endpoint definitions
   s12_chembl_analysis.py    tier-2 benchmark
+  genesets.py               lysosomal, efflux and control gene sets
+  s14_lysosome_mechanism.py direct test of the proposed mechanism
 tests/test_statistics.py    ground-truth checks for every statistical helper
 run_all.sh                  one-command reproduction
 results/                    every table referenced above

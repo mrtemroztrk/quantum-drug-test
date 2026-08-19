@@ -1,0 +1,210 @@
+{
+  "replication": {
+    "rho": 0.2809346709251699,
+    "p": 1.6636579947481004e-15,
+    "n": 774
+  },
+  "main": [
+    {
+      "geneset": "LYSOSOME",
+      "role": "hypothesis",
+      "n": 766,
+      "rho": 0.19046318232154977,
+      "p": 1.0873854706959856e-07,
+      "q_fdr": 2.718463676739964e-07
+    },
+    {
+      "geneset": "V_ATPASE",
+      "role": "hypothesis",
+      "n": 766,
+      "rho": 0.13449280597652716,
+      "p": 0.00018905293178349752,
+      "q_fdr": 0.00031508821963916253
+    },
+    {
+      "geneset": "LYSO_MEMBRANE",
+      "role": "hypothesis",
+      "n": 766,
+      "rho": 0.2079237416624733,
+      "p": 6.290486664160967e-09,
+      "q_fdr": 2.096828888053656e-08
+    },
+    {
+      "geneset": "LYSO_HYDROLASE",
+      "role": "hypothesis",
+      "n": 766,
+      "rho": 0.21225592820520833,
+      "p": 2.9803119707363648e-09,
+      "q_fdr": 1.4901559853681823e-08
+    },
+    {
+      "geneset": "LYSO_BIOGENESIS",
+      "role": "hypothesis",
+      "n": 766,
+      "rho": 0.05246058704117947,
+      "p": 0.14690130476909413,
+      "q_fdr": 0.16322367196566015
+    },
+    {
+      "geneset": "ABC_EFFLUX",
+      "role": "competing",
+      "n": 766,
+      "rho": 0.31313582850564603,
+      "p": 6.892984900746625e-19,
+      "q_fdr": 6.892984900746625e-18
+    },
+    {
+      "geneset": "PROTEASOME",
+      "role": "control",
+      "n": 766,
+      "rho": 0.07596954733977088,
+      "p": 0.0355364915223862,
+      "q_fdr": 0.05076641646055171
+    },
+    {
+      "geneset": "RIBOSOME",
+      "role": "control",
+      "n": 766,
+      "rho": -0.16745640430252393,
+      "p": 3.1618439768328865e-06,
+      "q_fdr": 6.323687953665773e-06
+    },
+    {
+      "geneset": "OXPHOS",
+      "role": "control",
+      "n": 766,
+      "rho": 0.06403715812460857,
+      "p": 0.0765172400305148,
+      "q_fdr": 0.0956465500381435
+    },
+    {
+      "geneset": "GOLGI",
+      "role": "control",
+      "n": 766,
+      "rho": 0.037856878584304664,
+      "p": 0.2953682198757055,
+      "q_fdr": 0.2953682198757055
+    }
+  ],
+  "controls": [
+    {
+      "subset": "adherent_only",
+      "geneset": "LYSOSOME",
+      "rho": -0.0218926159731109,
+      "p": 0.655374245768724,
+      "n": 418
+    },
+    {
+      "subset": "adherent_only",
+      "geneset": "V_ATPASE",
+      "rho": 0.03970426792023804,
+      "p": 0.4181447393154391,
+      "n": 418
+    },
+    {
+      "subset": "adherent_only",
+      "geneset": "ABC_EFFLUX",
+      "rho": 0.15831059672936304,
+      "p": 0.0011643284498629156,
+      "n": 418
+    },
+    {
+      "subset": "adherent_only",
+      "geneset": "PROTEASOME",
+      "rho": -0.0297175512835669,
+      "p": 0.5445870156573428,
+      "n": 418
+    },
+    {
+      "subset": "adherent_only",
+      "geneset": "RIBOSOME",
+      "rho": -0.01273531881920438,
+      "p": 0.7951684540458369,
+      "n": 418
+    },
+    {
+      "subset": "adherent_only",
+      "geneset": "OXPHOS",
+      "rho": 0.10273061883023757,
+      "p": 0.035763977397698925,
+      "n": 418
+    },
+    {
+      "subset": "adherent_only",
+      "geneset": "GOLGI",
+      "rho": -0.11964647144693033,
+      "p": 0.014379086098195406,
+      "n": 418
+    },
+    {
+      "subset": "partial_growth_lineage",
+      "geneset": "LYSOSOME",
+      "rho": 0.0015964487737762934,
+      "p": 0.9648148778784555,
+      "n": 766
+    },
+    {
+      "subset": "partial_growth_lineage",
+      "geneset": "V_ATPASE",
+      "rho": 0.0739471817106356,
+      "p": 0.04074909981916809,
+      "n": 766
+    },
+    {
+      "subset": "partial_growth_lineage",
+      "geneset": "ABC_EFFLUX",
+      "rho": 0.09591500913955407,
+      "p": 0.00789791959356521,
+      "n": 766
+    },
+    {
+      "subset": "epithelial_only",
+      "geneset": "LYSOSOME",
+      "rho": -0.08242160754639336,
+      "p": 0.08670509671977968,
+      "n": 433
+    },
+    {
+      "subset": "epithelial_only",
+      "geneset": "V_ATPASE",
+      "rho": -0.004760544859628522,
+      "p": 0.9213171335841219,
+      "n": 433
+    }
+  ],
+  "global_axis": {
+    "pc1_rho": -0.08511076531401979,
+    "pc1_p": 0.01847217922157629,
+    "var_explained": [
+      0.44493332739902886,
+      0.09572393633157171,
+      0.03562277017319491
+    ],
+    "partials": [
+      {
+        "geneset": "LYSOSOME",
+        "rho_partial": -0.027614095860454897,
+        "p": 0.4453652322568534,
+        "n": 766
+      },
+      {
+        "geneset": "V_ATPASE",
+        "rho_partial": 0.07674734545103842,
+        "p": 0.03368872246872406,
+        "n": 766
+      },
+      {
+        "geneset": "LYSO_HYDROLASE",
+        "rho_partial": -0.0465260133814136,
+        "p": 0.1983451991463013,
+        "n": 766
+      },
+      {
+        "geneset": "ABC_EFFLUX",
+        "rho_partial": 0.09695371883257313,
+        "p": 0.007246345106308415,
+        "n": 766
+      }
+    ]
+  }
+}

@@ -101,6 +101,23 @@ instead of the 1–5 eV range real organics occupy.
 A stratified subset is recomputed at B3LYP/6-31G\* (RI-J) on the same geometry
 to measure how well the semiempirical descriptors rank-order against DFT.
 
+## 6b. Mechanism follow-up (added after H3, and pre-committed before running)
+
+H3 showed the weak-base penalty is epithelial rather than pancreatic, and
+lysosomal sequestration is the natural explanation. Before touching expression
+data we fixed what would count as support and what would count as refutation:
+
+- **support** requires the lysosomal association to survive (i) restriction to
+  adherent lines, (ii) partial correlation on growth properties and lineage,
+  and (iii) partial correlation on the leading expression principal components;
+  and requires the four control gene sets not to behave the same way;
+- **refutation** is any of those controls removing it;
+- **ABC efflux is a competing hypothesis, not a control** — many weak bases are
+  P-glycoprotein substrates, and it is judged by the same three criteria.
+
+*(Outcome: refuted. The lysosomal association is zero inside adherent lines and
+after partialling. Only ABC efflux survives, weakly.)*
+
 ## 7. Stopping rule
 
 The analysis is complete when the benchmark, the confirmatory tests and the DFT

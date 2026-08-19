@@ -377,11 +377,65 @@ def fig10_robustness():
     _save(fig, "fig10_endpoint_robustness")
 
 
+# --------------------------------------------------------------- Figure 11
+def fig11_mechanism_refuted():
+    f = RESULTS / "s14_geneset_correlations.csv"
+    if not f.exists():
+        print("  (mechanism test not ready, skipping fig11)")
+        return
+    marg = pd.read_csv(f).set_index("geneset")
+    ctrl = pd.read_csv(RESULTS / "s14_confound_controls.csv")
+    glob = pd.read_csv(RESULTS / "s14_partial_global_axis.csv").set_index("geneset")
+    adh = ctrl[ctrl.subset == "adherent_only"].set_index("geneset")
+
+    sets = ["LYSOSOME", "LYSO_HYDROLASE", "V_ATPASE", "ABC_EFFLUX",
+            "PROTEASOME", "RIBOSOME", "OXPHOS", "GOLGI"]
+    sets = [x for x in sets if x in marg.index]
+    role = {"LYSOSOME": C["pdac"], "LYSO_HYDROLASE": C["pdac"], "V_ATPASE": C["pdac"],
+            "ABC_EFFLUX": C["haem"]}
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.4),
+                             gridspec_kw={"width_ratios": [1.35, 1]})
+
+    ax = axes[0]
+    y = np.arange(len(sets))[::-1]
+    cols = [role.get(k, C["grey"]) for k in sets]
+    ax.barh(y + .22, [marg.loc[k, "rho"] for k in sets], height=.4,
+            color=cols, alpha=.45, label="marginal")
+    ax.barh(y - .22, [adh.loc[k, "rho"] if k in adh.index else np.nan for k in sets],
+            height=.4, color=cols, label="adherent lines only")
+    ax.axvline(0, color="k", lw=.8)
+    ax.set_yticks(y); ax.set_yticklabels(sets, fontsize=8)
+    ax.set_xlabel("Spearman $\\rho$ (gene-set score vs weak-base susceptibility)")
+    ax.set_title("a  The lysosomal signal is culture format", loc="left")
+    ax.legend(fontsize=7.5, loc="lower right",
+              handles=[Line2D([], [], color=C["grey"], lw=6, alpha=.45, label="marginal"),
+                       Line2D([], [], color=C["grey"], lw=6, label="adherent lines only")])
+
+    ax = axes[1]
+    keys = [k for k in ["LYSOSOME", "LYSO_HYDROLASE", "V_ATPASE", "ABC_EFFLUX"]
+            if k in glob.index]
+    xs = np.arange(len(keys))
+    vals = [glob.loc[k, "rho_partial"] for k in keys]
+    ps = [glob.loc[k, "p"] for k in keys]
+    ax.bar(xs, vals, color=[role.get(k, C["grey"]) for k in keys], width=.6)
+    for x, v, pp in zip(xs, vals, ps):
+        ax.text(x, v + (.004 if v >= 0 else -.004), f"p={pp:.3g}",
+                ha="center", va="bottom" if v >= 0 else "top", fontsize=7)
+    ax.axhline(0, color="k", lw=.8)
+    ax.set_xticks(xs)
+    ax.set_xticklabels([k.replace("_", "\n") for k in keys], fontsize=7.5)
+    ax.set_ylabel("partial $\\rho$")
+    ax.set_ylim(-0.09, 0.15)
+    ax.set_title("b  After growth format, lineage and\n"
+                 "     PC1-3, only efflux survives", loc="left")
+    _save(fig, "fig11_mechanism_refuted")
+
+
 def main():
     print("rendering figures ...")
     for fn in (fig1_variance, fig2_replication, fig3_pathway, fig4_iontrapping,
                fig5_lineage, fig6_benchmark, fig7_dft, fig8_conformer,
-               fig9_naive_design, fig10_robustness):
+               fig9_naive_design, fig10_robustness, fig11_mechanism_refuted):
         try:
             fn()
         except Exception as exc:                             # noqa: BLE001
