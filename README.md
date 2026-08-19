@@ -23,9 +23,13 @@ report AUC. That design has a fatal flaw, and this repository measures its size:
 > Only about 5% of total variance is lineage-specific.
 
 A model trained on raw pancreatic potency is therefore mostly learning *"is this
-a cytotoxin?"*, not *"is this pancreas-selective?"*. Reported AUCs near 0.9 in
-that setting are largely a measure of how well the model recognises microtubule
-poisons.
+a cytotoxin?"*, not *"is this pancreas-selective?"*. And that general-potency
+axis is exactly what you would guess: mitosis and cytoskeleton agents are 5.8%
+of the compound set but 20% of the forty most generally potent compounds
+(hypergeometric p = 1.0e-3), and 19 of those forty act through mitosis, DNA
+replication or the cell cycle. High scores in that setting substantially
+measure how well a model recognises generic cytotoxic chemotypes
+(`results/s13_general_potency_classes.csv`).
 
 There is a second flaw. The mechanism usually invoked — penetration of the dense,
 acidic PDAC stroma — cannot be tested with 2D monolayer IC50 data at all. Those
