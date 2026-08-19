@@ -433,11 +433,61 @@ def fig11_mechanism_refuted():
     _save(fig, "fig11_mechanism_refuted")
 
 
+# --------------------------------------------------------------- Figure 12
+def fig12_two_numbers():
+    """The whole argument in one panel: what is learnable, and what is not."""
+    f1 = RESULTS / "s12_chembl_benchmark.csv"
+    f2 = RESULTS / "s16_all_lineages.csv"
+    if not (f1.exists() and f2.exists()):
+        print("  (tier-2 or lineage results missing, skipping fig12)")
+        return
+    ch = pd.read_csv(f1).set_index("features")
+    lin = pd.read_csv(f2)
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.5),
+                             gridspec_kw={"width_ratios": [1, 1.15]})
+
+    ax = axes[0]
+    order = ["CLASSICAL+ECFP4", "ECFP4", "CLASSICAL", "CLASSICAL+QM",
+             "CLASSICAL+ION", "QM", "ION"]
+    order = [o for o in order if o in ch.index]
+    cols = [C["dark"] if o == "CLASSICAL+ECFP4" else
+            (C["epi"] if "QM" in o or "ION" in o else C["grey"]) for o in order]
+    ax.barh(np.arange(len(order))[::-1], [ch.loc[o, "r2"] for o in order],
+            color=cols, height=.65)
+    for i, o in enumerate(order):
+        v = ch.loc[o, "r2"]
+        ax.text(v + .01, len(order) - 1 - i, f"{v:.2f}", va="center", fontsize=7.5)
+    ax.set_yticks(np.arange(len(order))[::-1])
+    ax.set_yticklabels(order, fontsize=7.5)
+    ax.set_xlim(0, .48)
+    ax.set_xlabel("$R^2$, scaffold-grouped CV")
+    ax.set_title("a  Raw potency IS learnable\n     (5,875 ChEMBL compounds)", loc="left")
+
+    ax = axes[1]
+    lin = lin.sort_values("best_r2")
+    y = np.arange(len(lin))
+    colr = [C["pdac"] if l == PDAC_CODE else C["grey"] for l in lin.lineage]
+    ax.scatter(lin.ceiling_r2, y, s=30, c=C["ok"], marker="|", linewidth=2,
+               label="reliability ceiling")
+    ax.scatter(lin.best_r2, y, s=34, c=colr, zorder=3, label="achieved $R^2$")
+    ax.hlines(y, lin.best_r2, lin.ceiling_r2, color=C["grey"], lw=.7, alpha=.5)
+    ax.axvline(0, color="k", lw=.8, ls=":")
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"$\\bf{{{l}}}$" if l == PDAC_CODE else l
+                        for l in lin.lineage], fontsize=6.5)
+    ax.set_xlabel("$R^2$")
+    ax.set_title("b  Lineage selectivity is NOT,\n     in any of 25 cancer types", loc="left")
+    ax.legend(fontsize=7, loc="lower right")
+    _save(fig, "fig12_what_is_learnable")
+
+
 def main():
     print("rendering figures ...")
     for fn in (fig1_variance, fig2_replication, fig3_pathway, fig4_iontrapping,
                fig5_lineage, fig6_benchmark, fig7_dft, fig8_conformer,
-               fig9_naive_design, fig10_robustness, fig11_mechanism_refuted):
+               fig9_naive_design, fig10_robustness, fig11_mechanism_refuted,
+               fig12_two_numbers):
         try:
             fn()
         except Exception as exc:                             # noqa: BLE001

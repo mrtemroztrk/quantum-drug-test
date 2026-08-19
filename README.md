@@ -238,6 +238,44 @@ being read back out of expression, but ρ = 0.19 survives inside adherent lines
 alone. The effect on actual response prediction remains small (r ≈ 0.04): a real
 mechanism of modest magnitude, which is what we report.
 
+**11. Replicate at scale, in an independent chemical space — and find what IS learnable.**
+
+The GDSC analysis has 376 compounds. A reviewer is entitled to call that
+underpowered, so the whole comparison is repeated on **5,875 ChEMBL
+compounds from 906 publications** (2,704 scaffolds), using the raw
+pancreatic-potency endpoint the literature actually models.
+
+| feature set | R² (scaffold-split) | vs baseline |
+|---|---|---|
+| **CLASSICAL+ECFP4** | **+0.388** | baseline |
+| ECFP4 | +0.359 | worse (p = 0.016) |
+| CLASSICAL | +0.345 | worse |
+| CLASSICAL+QM | +0.345 | worse |
+| CLASSICAL+ION | +0.349 | worse |
+| QM alone | +0.179 | — |
+| ION alone | +0.122 | — |
+| everything | +0.383 | no difference (p = 0.35) |
+
+**This is the result that completes the argument.** Raw potency is strongly
+predictable out of scaffold at scale — R² = 0.39, ρ = 0.59 on 5,875
+compounds. Lineage selectivity is not predictable in any of 25 cancer types.
+The field's models work; they simply do not predict what they are claimed to
+predict.
+
+It also sharpens the quantum result. QM descriptors are **not uninformative** —
+on their own they reach R² = 0.18. They are *redundant*: adding them to
+classical descriptors changes nothing, and the full set is statistically
+indistinguishable from CLASSICAL+ECFP4. "Uninformative" and "redundant" are
+different claims and only the second is true.
+
+Finally, an honest failure. On this raw-potency endpoint the pre-specified
+ion-trapping direction **does not hold** (ρ = +0.128, wrong sign, one-sided
+p = 1). We think this is the endpoint rather than the hypothesis: ChEMBL is
+enriched in medicinal-chemistry-optimised compounds, where basic amines are
+added for solubility, so basicity correlates with being an optimised drug. It is
+a design bias, and it is exactly why the corrected endpoint exists. But the
+prediction failed where we tested it, and we say so.
+
 ---
 
 ## Repository layout
